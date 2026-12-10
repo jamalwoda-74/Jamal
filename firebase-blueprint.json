@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "CarlogSheet": {
+      "title": "CarlogSheet",
+      "description": "Header formulir carlog bulanan driver termasuk lokasi kerja, nama driver, bulan, dan status persetujuan.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik akun Google yang membuat lembar carlog."
+        },
+        "bulan": {
+          "type": "string",
+          "description": "Nama bulan dan tahun tampilan, misal Desember 2026."
+        },
+        "bulanKey": {
+          "type": "string",
+          "description": "Kunci bulan terurut YYYY-MM, misal 2026-12."
+        },
+        "lokasiKerja": {
+          "type": "string",
+          "description": "Lokasi kerja driver."
+        },
+        "namaDriver": {
+          "type": "string",
+          "description": "Nama lengkap driver."
+        },
+        "defaultNoKendaraan": {
+          "type": "string",
+          "description": "Nomor polisi kendaraan bawaan untuk baris baru."
+        },
+        "dibuatOleh": {
+          "type": "string",
+          "description": "Nama atau keterangan Driver pada kolom Dibuat Oleh."
+        },
+        "diperiksaOleh": {
+          "type": "string",
+          "description": "Nama atau keterangan Admin pada kolom Diperiksa Oleh."
+        },
+        "disetujuiOleh": {
+          "type": "string",
+          "description": "Nama atau keterangan Koordinator pada kolom Disetujui Oleh."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan dokumen menggunakan FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir menggunakan FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "bulan",
+        "bulanKey",
+        "lokasiKerja",
+        "namaDriver",
+        "defaultNoKendaraan",
+        "dibuatOleh",
+        "diperiksaOleh",
+        "disetujuiOleh",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CarlogEntry": {
+      "title": "CarlogEntry",
+      "description": "Baris catatan perjalanan harian driver sesuai tabel Carlog Form.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID pemilik akun Google."
+        },
+        "sheetId": {
+          "type": "string",
+          "description": "ID lembar carlog bulanan (YYYY-MM)."
+        },
+        "rowOrder": {
+          "type": "integer",
+          "description": "Urutan kronologis baris dalam milidetik."
+        },
+        "hariTanggal": {
+          "type": "string",
+          "description": "Hari dan tanggal perjalanan."
+        },
+        "noKendaraan": {
+          "type": "string",
+          "description": "Nomor kendaraan."
+        },
+        "jamBerangkat": {
+          "type": "string",
+          "description": "Jam berangkat (HH:mm)."
+        },
+        "kmBerangkat": {
+          "type": "integer",
+          "description": "Kilometer odometer saat berangkat."
+        },
+        "jamTiba": {
+          "type": "string",
+          "description": "Jam tiba (HH:mm)."
+        },
+        "kmTiba": {
+          "type": "integer",
+          "description": "Kilometer odometer saat tiba."
+        },
+        "destinasiDari": {
+          "type": "string",
+          "description": "Lokasi asal perjalanan (Destinasi Dari)."
+        },
+        "destinasiKe": {
+          "type": "string",
+          "description": "Lokasi tujuan perjalanan (Destinasi Ke)."
+        },
+        "biayaTol": {
+          "type": "integer",
+          "description": "Biaya tol dalam Rupiah."
+        },
+        "biayaParkir": {
+          "type": "integer",
+          "description": "Biaya parkir dalam Rupiah."
+        },
+        "namaUser": {
+          "type": "string",
+          "description": "Nama pengguna/penumpang kendaraan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan baris menggunakan FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan baris menggunakan FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sheetId",
+        "rowOrder",
+        "hariTanggal",
+        "noKendaraan",
+        "jamBerangkat",
+        "kmBerangkat",
+        "jamTiba",
+        "kmTiba",
+        "destinasiDari",
+        "destinasiKe",
+        "biayaTol",
+        "biayaParkir",
+        "namaUser",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/carlogSheets/{sheetId}": {
+      "schema": {
+        "$ref": "#/entities/CarlogSheet"
+      },
+      "description": "Menyimpan header dan blok tanda tangan formulir carlog bulanan per pengguna."
+    },
+    "/users/{userId}/carlogEntries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/CarlogEntry"
+      },
+      "description": "Menyimpan seluruh baris perjalanan harian carlog milik pengguna."
+    }
+  }
+}

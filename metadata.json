@@ -1,0 +1,6 @@
+{
+  "name": "Carlog Harian",
+  "description": "Aplikasi carlog harian driver dengan tabel catatan perjalanan, kilometer, biaya tol, dan parkir sesuai formulir PT. Kencana Makmur Lestari.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

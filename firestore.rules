@@ -1,0 +1,127 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCarlogSheet(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.bulan is string && data.bulan.size() >= 1 && data.bulan.size() <= 60 &&
+             data.bulanKey is string && data.bulanKey.size() >= 1 && data.bulanKey.size() <= 20 &&
+             data.lokasiKerja is string && data.lokasiKerja.size() <= 120 &&
+             data.namaDriver is string && data.namaDriver.size() <= 100 &&
+             data.defaultNoKendaraan is string && data.defaultNoKendaraan.size() <= 30 &&
+             data.dibuatOleh is string && data.dibuatOleh.size() <= 100 &&
+             data.diperiksaOleh is string && data.diperiksaOleh.size() <= 100 &&
+             data.disetujuiOleh is string && data.disetujuiOleh.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCarlogEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             isValidId(data.sheetId) &&
+             data.rowOrder is int && data.rowOrder >= 0 &&
+             data.hariTanggal is string && data.hariTanggal.size() >= 1 && data.hariTanggal.size() <= 60 &&
+             data.noKendaraan is string && data.noKendaraan.size() >= 1 && data.noKendaraan.size() <= 30 &&
+             data.jamBerangkat is string && data.jamBerangkat.size() <= 15 &&
+             data.kmBerangkat is int && data.kmBerangkat >= 0 && data.kmBerangkat <= 9999999 &&
+             data.jamTiba is string && data.jamTiba.size() <= 15 &&
+             data.kmTiba is int && data.kmTiba >= 0 && data.kmTiba <= 9999999 &&
+             data.destinasiDari is string && data.destinasiDari.size() <= 120 &&
+             data.destinasiKe is string && data.destinasiKe.size() <= 120 &&
+             data.biayaTol is int && data.biayaTol >= 0 && data.biayaTol <= 100000000 &&
+             data.biayaParkir is int && data.biayaParkir >= 0 && data.biayaParkir <= 100000000 &&
+             data.namaUser is string && data.namaUser.size() <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /carlogSheets/{sheetId} {
+        allow get: if isOwner(userId) && isValidId(sheetId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(sheetId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'bulan', 'bulanKey', 'lokasiKerja', 'namaDriver',
+                           'defaultNoKendaraan', 'dibuatOleh', 'diperiksaOleh', 'disetujuiOleh',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'bulan', 'bulanKey', 'lokasiKerja', 'namaDriver',
+                           'defaultNoKendaraan', 'dibuatOleh', 'diperiksaOleh', 'disetujuiOleh',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCarlogSheet(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(sheetId) &&
+                         isValidCarlogSheet(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().bulanKey == existing().bulanKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'bulan', 'lokasiKerja', 'namaDriver', 'defaultNoKendaraan',
+                           'dibuatOleh', 'diperiksaOleh', 'disetujuiOleh', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(sheetId);
+      }
+
+      match /carlogEntries/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'sheetId', 'rowOrder', 'hariTanggal', 'noKendaraan',
+                           'jamBerangkat', 'kmBerangkat', 'jamTiba', 'kmTiba',
+                           'destinasiDari', 'destinasiKe', 'biayaTol', 'biayaParkir',
+                           'namaUser', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sheetId', 'rowOrder', 'hariTanggal', 'noKendaraan',
+                           'jamBerangkat', 'kmBerangkat', 'jamTiba', 'kmTiba',
+                           'destinasiDari', 'destinasiKe', 'biayaTol', 'biayaParkir',
+                           'namaUser', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCarlogEntry(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidCarlogEntry(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sheetId == existing().sheetId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'rowOrder', 'hariTanggal', 'noKendaraan', 'jamBerangkat', 'kmBerangkat',
+                           'jamTiba', 'kmTiba', 'destinasiDari', 'destinasiKe',
+                           'biayaTol', 'biayaParkir', 'namaUser', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+    }
+  }
+}
